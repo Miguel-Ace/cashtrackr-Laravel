@@ -38,11 +38,6 @@ php -v
 composer -V
 ```
 
-> En Windows puedes instalar PHP y Composer fácilmente con `php.new`:
-> ```powershell
-> Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-> ```
-
 ---
 
 ## Instalación y arranque
@@ -133,12 +128,16 @@ El chat de presupuestos y el escaneo de tickets usan proveedores configurados en
 ### Suscripciones (Stripe)
 
 1. Crea dos precios en Stripe (mensual y anual) y copia sus IDs a `STRIPE_PRICE_AI_MONTHLY` y `STRIPE_PRICE_AI_YEARLY`.
-2. Para probar en local, usa el CLI de Stripe para reenviar los webhooks:
+2. inicia sesión con tu cuenta de Stripe:
    ```bash
-   stripe listen --forward-to localhost:8000/stripe/webhook
+   stripe login
+   ```
+3. Para probar en local, usa el CLI de Stripe para reenviar los webhooks:
+   ```bash
+   stripe listen --all-snapshot --forward-to localhost:8000/webhook
    ```
    y copia el *webhook signing secret* en `STRIPE_WEBHOOK_SECRET`.
-3. La app excluye `stripe/*` de la protección CSRF en `bootstrap/app.php` para permitir los webhooks. Si tu instalación no tiene registrada la ruta, añádela en `routes/web.php` con `Route::stripeWebhooks();`.
+4. La app excluye `stripe/*` de la protección CSRF en `bootstrap/app.php` para permitir los webhooks. Si tu instalación no tiene registrada la ruta, añádela en `routes/web.php` con `Route::stripeWebhooks();`.
 
 Sin credenciales de Stripe la aplicación funciona normalmente, pero el botón de suscripción y las funciones de IA (protegidas por el middleware `subscribed`) no estarán disponibles.
 
